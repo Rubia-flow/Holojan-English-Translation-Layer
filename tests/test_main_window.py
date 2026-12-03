@@ -88,3 +88,47 @@ def test_refresh_monitors_button_updates_monitor_list(qapp, monkeypatch):
     assert window.monitor_combo.count() == 1
     assert window.monitor_combo.currentData() == 1
     window.close()
+
+
+def test_translation_buttons_start_and_stop_ocr_worker(qapp, monkeypatch):
+    class FakeOCRWorker:
+        def __init__(self, monitor_index, interval_ms, min_confidence):
+            self.monitor_index = monitor_index
+            self.interval_ms = interval_ms
+            self.min_confidence = min_confidence
+            self.labels_ready = FakeSignal()
+            self.status = FakeSignal()
+            self.error = FakeSignal()
+            self.finished = FakeSignal()
+            self.running = False
+
+        def isRunning(self):
+            return self.running
+
+        def start(self):
+            self.running = True
+
+        def stop(self):
+            self.running = False
+
+        def wait(self, _timeout):
+            return True
+
+    monkeypatch.setattr(main_window, "JapaneseOCRWorker", FakeOCRWorker)
+    window = MainWindow()
+    if window.monitor_combo.count() == 0:
+        window.monitor_combo.addItem("Test monitor", 1)
+
+    window.start_translation_button.click()
+    assert isinstance(window.ocr_worker, FakeOCRWorker)
+    assert window.ocr_worker.running
+    assert window.ocr_worker.monitor_index == 1
+    assert window.ocr_worker.interval_ms == 900
+    assert not window.start_translation_button.isEnabled()
+    assert window.stop_translation_button.isEnabled()
+
+    window.stop_translation_button.click()
+    assert window.ocr_worker is None
+    assert window.start_translation_button.isEnabled()
+    assert not window.stop_translation_button.isEnabled()
+    window.close()

@@ -265,6 +265,7 @@ class MainWindow(QMainWindow):
             self.overlay = OverlayWindow(target_screen.geometry())
         else:
             self.overlay.setGeometry(target_screen.geometry())
+        self.overlay.set_capture_scale(target_screen.devicePixelRatio())
         self.overlay.setWindowOpacity(self.opacity_slider.value() / 100)
         self.overlay.set_click_through(self.click_through_checkbox.isChecked())
         self.overlay.set_indicator_visible(self.indicator_checkbox.isChecked())
@@ -343,6 +344,7 @@ class MainWindow(QMainWindow):
         target_screen = match_screen_for_monitor(monitor, screens) if monitor else None
         if target_screen is not None:
             self.overlay.setGeometry(target_screen.geometry())
+            self.overlay.set_capture_scale(target_screen.devicePixelRatio())
 
     def hide_overlay(self) -> None:
         if self.overlay is not None:

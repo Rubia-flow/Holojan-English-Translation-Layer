@@ -24,6 +24,9 @@ jobs:
           pip install -e ".[dev]"
       - name: Run automated tests
         run: pytest -q
+      - name: Initialize Japanese OCR models and run inference
+        timeout-minutes: 15
+        run: python scripts/smoke_ocr_model.py
       - name: Check Python syntax
         run: python -m compileall -q src tests run_app.py
       - name: Build Windows executable
@@ -38,10 +41,20 @@ jobs:
           $app.Refresh()
           if ($app.HasExited) { throw "Packaged application exited during startup." }
           Stop-Process -Id $app.Id -Force
-      - name: Upload Windows build
+      - name: Smoke-test packaged Japanese OCR
+        shell: pwsh
+        timeout-minutes: 15
+        run: |
+          $app = Start-Process -FilePath ".\\dist\\HolojanEnglishTranslationLayer\\HolojanEnglishTranslationLayer.exe" -ArgumentList "--smoke-ocr" -PassThru -Wait -NoNewWindow
+          if ($app.ExitCode -ne 0) { throw "Packaged Japanese OCR smoke test failed with exit code $($app.ExitCode)." }
+      - name: Create Windows ZIP package
+        shell: pwsh
+        run: |
+          Compress-Archive -Path ".\\dist\\HolojanEnglishTranslationLayer\\*" -DestinationPath ".\\dist\\HolojanEnglishTranslationLayer-windows.zip" -CompressionLevel Optimal
+      - name: Upload Windows ZIP package
         uses: actions/upload-artifact@v4
         with:
           name: HolojanEnglishTranslationLayer-windows
-          path: dist/HolojanEnglishTranslationLayer/
+          path: dist/HolojanEnglishTranslationLayer-windows.zip
           if-no-files-found: error
           retention-days: 14

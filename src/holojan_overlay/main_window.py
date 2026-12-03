@@ -6,7 +6,6 @@ from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
-    QFormLayout,
     QGroupBox,
     QHBoxLayout,
     QLabel,
@@ -26,7 +25,7 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Holojan English Translation Layer")
-        self.setMinimumSize(760, 620)
+        self.setMinimumSize(760, 650)
         self.settings = QSettings("Rubia-flow", "HolojanEnglishTranslationLayer")
         self.capture_worker: ScreenCaptureWorker | None = None
         self.overlay: OverlayWindow | None = None
@@ -54,6 +53,17 @@ class MainWindow(QMainWindow):
         self.refresh_monitors_button.setObjectName("refreshMonitorsButton")
         monitor_row.addWidget(self.refresh_monitors_button)
         capture_layout.addLayout(monitor_row)
+
+        interval_row = QHBoxLayout()
+        interval_row.addWidget(QLabel("Capture interval (ms)"))
+        self.interval_spin = QSpinBox()
+        self.interval_spin.setObjectName("captureIntervalSpin")
+        self.interval_spin.setRange(50, 2000)
+        self.interval_spin.setSingleStep(50)
+        self.interval_spin.setValue(250)
+        interval_row.addWidget(self.interval_spin)
+        interval_row.addStretch(1)
+        capture_layout.addLayout(interval_row)
 
         capture_buttons = QHBoxLayout()
         self.start_capture_button = QPushButton("Start capture")
@@ -113,7 +123,7 @@ class MainWindow(QMainWindow):
         preview_layout.addWidget(self.preview_label)
         root.addWidget(preview_group, 1)
 
-        self.status_label = QLabel("Ready · M1 overlay and capture scaffold")
+        self.status_label = QLabel("Ready · M1 overlay and capture")
         self.status_label.setObjectName("statusLabel")
         self.status_label.setWordWrap(True)
         root.addWidget(self.status_label)
@@ -126,6 +136,7 @@ class MainWindow(QMainWindow):
         self.click_through_checkbox.toggled.connect(self._apply_click_through)
         self.indicator_checkbox.toggled.connect(self._apply_indicator)
         self.opacity_slider.valueChanged.connect(self._apply_opacity)
+        self.monitor_combo.currentIndexChanged.connect(self._move_overlay_to_selected_monitor)
 
         self.refresh_monitors()
         self._restore_settings()
@@ -161,7 +172,7 @@ class MainWindow(QMainWindow):
             return
 
         self.capture_worker = ScreenCaptureWorker(
-            int(monitor_index), self.interval_spin_value()
+            int(monitor_index), self.interval_spin.value()
         )
         self.capture_worker.frame_ready.connect(self._show_frame)
         self.capture_worker.capture_error.connect(self._capture_failed)
@@ -171,28 +182,29 @@ class MainWindow(QMainWindow):
         self.stop_capture_button.setEnabled(True)
         self.status_label.setText("Capturing selected monitor…")
 
-    def interval_spin_value(self) -> int:
-        return 250
-
     def stop_capture(self) -> None:
         worker = self.capture_worker
         if worker is not None and worker.isRunning():
             worker.requestInterruption()
-            worker.wait(2000)
+            if not worker.wait(3000):
+                self.status_label.setText("Capture is still stopping. Please wait.")
+                return
         self._capture_finished()
 
     def _capture_finished(self) -> None:
+        worker = self.capture_worker
+        if worker is not None and worker.isRunning():
+            return
+        self.capture_worker = None
         self.start_capture_button.setEnabled(True)
         self.stop_capture_button.setEnabled(False)
-        if self.capture_worker is not None and not self.capture_worker.isRunning():
-            self.capture_worker = None
         if self.preview_label.pixmap() is None:
             self.preview_label.setText("Capture stopped.")
         self.status_label.setText("Capture stopped.")
 
     def _capture_failed(self, message: str) -> None:
-        self.status_label.setText(f"Capture error: {message}")
         self.stop_capture()
+        self.status_label.setText(f"Capture error: {message}")
 
     def _show_frame(self, image) -> None:
         pixmap = QPixmap.fromImage(image)
@@ -205,12 +217,11 @@ class MainWindow(QMainWindow):
         )
 
     def show_overlay(self) -> None:
-        monitor_index = self.monitor_combo.currentData()
-        screens = self.screen().virtualSiblings() if self.screen() else []
         app_screens = self._application_screens()
         if not app_screens:
             self.status_label.setText("No display is available for the overlay.")
             return
+        monitor_index = self.monitor_combo.currentData()
         position = max(0, int(monitor_index or 1) - 1)
         target_screen = app_screens[min(position, len(app_screens) - 1)]
         if self.overlay is None:
@@ -228,6 +239,16 @@ class MainWindow(QMainWindow):
     def _application_screens(self):
         from PySide6.QtGui import QGuiApplication
         return QGuiApplication.screens()
+
+    def _move_overlay_to_selected_monitor(self, _index: int) -> None:
+        if self.overlay is None or not self.overlay.isVisible():
+            return
+        screens = self._application_screens()
+        if not screens:
+            return
+        monitor_index = self.monitor_combo.currentData()
+        position = max(0, int(monitor_index or 1) - 1)
+        self.overlay.setGeometry(screens[min(position, len(screens) - 1)].geometry())
 
     def hide_overlay(self) -> None:
         if self.overlay is not None:
@@ -259,6 +280,8 @@ class MainWindow(QMainWindow):
             index = self.monitor_combo.findData(monitor)
             if index >= 0:
                 self.monitor_combo.setCurrentIndex(index)
+        interval = self.settings.value("capture_interval", 250, type=int)
+        self.interval_spin.setValue(max(50, min(2000, interval)))
         opacity = self.settings.value("overlay_opacity", 92, type=int)
         self.opacity_slider.setValue(max(20, min(100, opacity)))
         click_through = self.settings.value("click_through", True, type=bool)
@@ -270,6 +293,7 @@ class MainWindow(QMainWindow):
             self.overlay.close()
             self.overlay = None
         self.settings.setValue("monitor_index", self.monitor_combo.currentData())
+        self.settings.setValue("capture_interval", self.interval_spin.value())
         self.settings.setValue("overlay_opacity", self.opacity_slider.value())
         self.settings.setValue("click_through", self.click_through_checkbox.isChecked())
         event.accept()

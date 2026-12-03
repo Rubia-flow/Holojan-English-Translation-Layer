@@ -12,7 +12,7 @@ The current development build provides the M1 desktop foundation:
 - Show or hide the overlay, toggle mouse click-through, show/hide its test indicator, and adjust opacity.
 - Configure the capture interval and retain selected settings between launches.
 
-**M1 automated verification:** Windows CI has passed the automated tests, Python syntax check, Windows executable build, and packaged-app startup smoke test. Real Holojan gameplay, click-through behavior, and multi-monitor/DPI behavior still require desktop verification. The current release is not yet a completed translation product.
+**M1 automated verification:** Windows CI has passed the automated tests, Python syntax check, Windows executable build, and packaged-app startup smoke test. Real Holojan gameplay, click-through behavior, and multi-monitor/DPI behavior still require desktop verification. M2 is now being implemented on the same branch.
 
 ## Translation behavior and terminology
 
@@ -47,7 +47,7 @@ Unknown or low-confidence text should remain unchanged rather than being guessed
 |---|---|---|
 | M0 | Repository foundation, glossary and conventions | Complete |
 | M1 | Transparent overlay and screen capture | Implemented; CI verified; real-game verification pending |
-| M2 | Japanese UI OCR and glossary translation layer | In development |
+| M2 | Japanese UI OCR and glossary translation layer | Core OCR/glossary overlay implemented; CI and real-game validation pending |
 | M3 | Mahjong tile recognition and corner markers | Planned |
 | M4 | Dynamic table layout tracking | Planned |
 | M5 | Performance, scaling and reliability | Planned |

@@ -22,6 +22,7 @@ class OverlayWindow(QWidget):
         self._click_through = False
         self._indicator_visible = True
         self._translation_labels = []
+        self._capture_scale = 1.0
         self.setGeometry(geometry)
         self.setWindowOpacity(0.92)
 
@@ -52,6 +53,10 @@ class OverlayWindow(QWidget):
         self._indicator_visible = bool(visible)
         self.update()
 
+    def set_capture_scale(self, scale: float) -> None:
+        self._capture_scale = max(0.5, float(scale))
+        self.update()
+
     def set_translation_labels(self, labels) -> None:
         self._translation_labels = list(labels or [])
         self.update()
@@ -73,15 +78,16 @@ class OverlayWindow(QWidget):
             painter = QPainter(self)
             painter.setRenderHint(QPainter.RenderHint.Antialiasing)
             for label in self._translation_labels:
-                x = max(0, label.x)
-                y = max(0, label.y - 30)
+                scale = self._capture_scale
+                x = max(0, round(label.x / scale))
+                y = max(0, round(label.y / scale) - 30)
                 font = QFont("Segoe UI", 12)
                 font.setBold(True)
                 metrics = QFontMetrics(font)
-                width = max(54, label.width, metrics.horizontalAdvance(label.display) + 14)
+                width = max(54, round(label.width / scale), metrics.horizontalAdvance(label.display) + 14)
                 width = min(width, max(54, self.width() - x))
                 if y + 27 > self.height():
-                    y = max(0, label.y + label.height + 3)
+                    y = max(0, round((label.y + label.height + 3) / scale))
                 painter.setPen(QColor(255, 255, 255))
                 painter.setBrush(QColor(20, 28, 44, 235))
                 painter.drawRoundedRect(x, y, width, 27, 5, 5)

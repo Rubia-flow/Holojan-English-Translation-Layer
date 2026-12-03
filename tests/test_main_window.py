@@ -1,4 +1,5 @@
 from holojan_overlay import main_window
+from holojan_overlay.capture import MonitorInfo
 from holojan_overlay.main_window import MainWindow
 
 
@@ -29,7 +30,14 @@ class FakeWorker:
         return True
 
 
-def test_overlay_buttons_show_and_hide_real_overlay(qapp):
+def install_test_monitor(monkeypatch, qapp):
+    geometry = qapp.primaryScreen().geometry()
+    monitor = MonitorInfo(1, "Test monitor", geometry.width(), geometry.height(), geometry.x(), geometry.y())
+    monkeypatch.setattr(main_window, "list_monitors", lambda: [monitor])
+
+
+def test_overlay_buttons_show_and_hide_real_overlay(qapp, monkeypatch):
+    install_test_monitor(monkeypatch, qapp)
     window = MainWindow()
     window.show_overlay_button.click()
     assert window.overlay is not None
@@ -41,7 +49,8 @@ def test_overlay_buttons_show_and_hide_real_overlay(qapp):
     window.close()
 
 
-def test_overlay_settings_are_wired_to_controls(qapp):
+def test_overlay_settings_are_wired_to_controls(qapp, monkeypatch):
+    install_test_monitor(monkeypatch, qapp)
     window = MainWindow()
     window.show_overlay()
     window.opacity_slider.setValue(65)
@@ -91,6 +100,7 @@ def test_refresh_monitors_button_updates_monitor_list(qapp, monkeypatch):
 
 
 def test_translation_buttons_start_and_stop_ocr_worker(qapp, monkeypatch):
+    install_test_monitor(monkeypatch, qapp)
     class FakeOCRWorker:
         def __init__(self, monitor_index, interval_ms, min_confidence):
             self.monitor_index = monitor_index

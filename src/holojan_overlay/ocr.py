@@ -38,6 +38,19 @@ def load_glossary(path: str | Path | None = None) -> dict[str, str]:
     }
 
 
+def create_ocr_engine():
+    """Create the configured Japanese OCR engine; model loading occurs on first inference."""
+    from rapidocr import RapidOCR
+
+    return RapidOCR(params={
+        "Det.engine_type": "onnxruntime",
+        "Rec.engine_type": "onnxruntime",
+        "Rec.lang_type": "japan",
+        "Rec.model_type": "mobile",
+        "Rec.ocr_version": "PP-OCRv4",
+    })
+
+
 def translate_ocr_result(result, glossary: dict[str, str], min_confidence: float = 0.75) -> list[TranslationLabel]:
     """Translate only exact, known glossary strings; unknown text is deliberately omitted."""
     if result is None:
@@ -95,14 +108,7 @@ class JapaneseOCRWorker(QThread):
                     raise ValueError(f"Monitor {self.monitor_index} is no longer available")
                 monitor = capture.monitors[self.monitor_index]
                 self.status.emit("Loading Japanese OCR model (first launch may take longer)…")
-                from rapidocr import RapidOCR
-                engine = RapidOCR(params={
-                    "Det.engine_type": "onnxruntime",
-                    "Rec.engine_type": "onnxruntime",
-                    "Rec.lang_type": "japan",
-                    "Rec.model_type": "mobile",
-                    "Rec.ocr_version": "PP-OCRv4",
-                })
+                engine = create_ocr_engine()
                 glossary = load_glossary()
                 self.status.emit("Japanese OCR ready · glossary-only translation")
                 previous_labels = None

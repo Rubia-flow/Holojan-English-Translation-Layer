@@ -3,13 +3,241 @@
   "source_language": "ja",
   "display_language": "en",
   "entries": [
-    {"source":"カン","display":"KAN","category":"riichi_mahjong","explanation":"Declare four identical tiles.","match":"exact"},
-    {"source":"ロン","display":"RON","category":"riichi_mahjong","explanation":"Win on another player's discard.","match":"exact"},
-    {"source":"チー","display":"CHI","category":"riichi_mahjong","explanation":"Call a sequence.","match":"exact"},
-    {"source":"ポン","display":"PON","category":"riichi_mahjong","explanation":"Call a triplet.","match":"exact"},
-    {"source":"ツモ","display":"TSUMO","category":"riichi_mahjong","explanation":"Win by self-draw.","match":"exact"},
-    {"source":"立直","display":"RIICHI","category":"riichi_mahjong","explanation":"Declare a ready hand.","match":"exact"},
-    {"source":"聴牌","display":"TENPAI","category":"riichi_mahjong","explanation":"A hand one tile away from winning.","match":"exact"},
-    {"source":"ドラ","display":"DORA","category":"riichi_mahjong","explanation":"Bonus tile.","match":"exact"}
+    {
+      "source": "カン",
+      "display": "KAN",
+      "category": "riichi_mahjong",
+      "explanation": "Declare four identical tiles.",
+      "match": "exact"
+    },
+    {
+      "source": "ロン",
+      "display": "RON",
+      "category": "riichi_mahjong",
+      "explanation": "Win on another player's discard.",
+      "match": "exact"
+    },
+    {
+      "source": "チー",
+      "display": "CHI",
+      "category": "riichi_mahjong",
+      "explanation": "Call a sequence.",
+      "match": "exact"
+    },
+    {
+      "source": "ポン",
+      "display": "PON",
+      "category": "riichi_mahjong",
+      "explanation": "Call a triplet.",
+      "match": "exact"
+    },
+    {
+      "source": "ツモ",
+      "display": "TSUMO",
+      "category": "riichi_mahjong",
+      "explanation": "Win by self-draw.",
+      "match": "exact"
+    },
+    {
+      "source": "立直",
+      "display": "RIICHI",
+      "category": "riichi_mahjong",
+      "explanation": "Declare a ready hand.",
+      "match": "exact"
+    },
+    {
+      "source": "聴牌",
+      "display": "TENPAI",
+      "category": "riichi_mahjong",
+      "explanation": "A hand one tile away from winning.",
+      "match": "exact"
+    },
+    {
+      "source": "ドラ",
+      "display": "DORA",
+      "category": "riichi_mahjong",
+      "explanation": "Bonus tile.",
+      "match": "exact"
+    },
+    {
+      "source": "東風戦",
+      "display": "East-only game",
+      "category": "game_format",
+      "match": "exact"
+    },
+    {
+      "source": "半荘",
+      "display": "Half game",
+      "category": "game_format",
+      "match": "exact"
+    },
+    {
+      "source": "対局",
+      "display": "Match",
+      "category": "game_flow",
+      "match": "exact"
+    },
+    {
+      "source": "開始",
+      "display": "Start",
+      "category": "ui",
+      "match": "exact"
+    },
+    {
+      "source": "続行",
+      "display": "Continue",
+      "category": "ui",
+      "match": "exact"
+    },
+    {
+      "source": "終了",
+      "display": "Exit",
+      "category": "ui",
+      "match": "exact"
+    },
+    {
+      "source": "設定",
+      "display": "Settings",
+      "category": "ui",
+      "match": "exact"
+    },
+    {
+      "source": "戻る",
+      "display": "Back",
+      "category": "ui",
+      "match": "exact"
+    },
+    {
+      "source": "手牌",
+      "display": "Hand",
+      "category": "mahjong",
+      "match": "exact"
+    },
+    {
+      "source": "捨て牌",
+      "display": "Discard",
+      "category": "mahjong",
+      "match": "exact"
+    },
+    {
+      "source": "和了",
+      "display": "Agari",
+      "category": "riichi_mahjong",
+      "match": "exact"
+    },
+    {
+      "source": "流局",
+      "display": "Draw",
+      "category": "riichi_mahjong",
+      "match": "exact"
+    },
+    {
+      "source": "親",
+      "display": "Dealer",
+      "category": "riichi_mahjong",
+      "match": "exact"
+    },
+    {
+      "source": "子",
+      "display": "Non-dealer",
+      "category": "riichi_mahjong",
+      "match": "exact"
+    },
+    {
+      "source": "点数",
+      "display": "Points",
+      "category": "mahjong",
+      "match": "exact"
+    },
+    {
+      "source": "持ち点",
+      "display": "Score",
+      "category": "mahjong",
+      "match": "exact"
+    },
+    {
+      "source": "順位",
+      "display": "Rank",
+      "category": "ui",
+      "match": "exact"
+    },
+    {
+      "source": "局",
+      "display": "Hand number",
+      "category": "riichi_mahjong",
+      "match": "exact"
+    },
+    {
+      "source": "本場",
+      "display": "Honba",
+      "category": "riichi_mahjong",
+      "match": "exact"
+    },
+    {
+      "source": "供託",
+      "display": "Riichi sticks",
+      "category": "riichi_mahjong",
+      "match": "exact"
+    },
+    {
+      "source": "赤ドラ",
+      "display": "Red dora",
+      "category": "riichi_mahjong",
+      "match": "exact"
+    },
+    {
+      "source": "裏ドラ",
+      "display": "Ura dora",
+      "category": "riichi_mahjong",
+      "match": "exact"
+    },
+    {
+      "source": "一発",
+      "display": "Ippatsu",
+      "category": "riichi_mahjong",
+      "match": "exact"
+    },
+    {
+      "source": "場風",
+      "display": "Round wind",
+      "category": "riichi_mahjong",
+      "match": "exact"
+    },
+    {
+      "source": "自風",
+      "display": "Seat wind",
+      "category": "riichi_mahjong",
+      "match": "exact"
+    },
+    {
+      "source": "満貫",
+      "display": "Mangan",
+      "category": "riichi_mahjong",
+      "match": "exact"
+    },
+    {
+      "source": "跳満",
+      "display": "Haneman",
+      "category": "riichi_mahjong",
+      "match": "exact"
+    },
+    {
+      "source": "倍満",
+      "display": "Baiman",
+      "category": "riichi_mahjong",
+      "match": "exact"
+    },
+    {
+      "source": "三倍満",
+      "display": "Sanbaiman",
+      "category": "riichi_mahjong",
+      "match": "exact"
+    },
+    {
+      "source": "役満",
+      "display": "Yakuman",
+      "category": "riichi_mahjong",
+      "match": "exact"
+    }
   ]
 }

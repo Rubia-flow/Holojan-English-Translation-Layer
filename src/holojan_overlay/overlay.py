@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor, QFont, QPainter
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter
 from PySide6.QtWidgets import QWidget
 
 
@@ -75,13 +75,17 @@ class OverlayWindow(QWidget):
             for label in self._translation_labels:
                 x = max(0, label.x)
                 y = max(0, label.y - 30)
-                width = max(54, label.width)
+                font = QFont("Segoe UI", 12)
+                font.setBold(True)
+                metrics = QFontMetrics(font)
+                width = max(54, label.width, metrics.horizontalAdvance(label.display) + 14)
+                width = min(width, max(54, self.width() - x))
+                if y + 27 > self.height():
+                    y = max(0, label.y + label.height + 3)
                 painter.setPen(QColor(255, 255, 255))
                 painter.setBrush(QColor(20, 28, 44, 235))
                 painter.drawRoundedRect(x, y, width, 27, 5, 5)
                 painter.setPen(QColor(255, 238, 150))
-                font = QFont("Segoe UI", 12)
-                font.setBold(True)
                 painter.setFont(font)
                 painter.drawText(x + 7, y + 19, label.display)
             painter.end()

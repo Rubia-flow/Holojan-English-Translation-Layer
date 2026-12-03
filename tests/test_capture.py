@@ -1,5 +1,3 @@
-from PySide6.QtTest import QSignalSpy
-
 from holojan_overlay import capture
 
 
@@ -27,7 +25,7 @@ class FakeMSS:
 
 
 def test_monitor_listing_excludes_virtual_desktop(monkeypatch):
-    monkeypatch.setattr(capture.mss, "mss", FakeMSS)
+    monkeypatch.setattr(capture.mss, "MSS", FakeMSS)
     monitors = capture.list_monitors()
     assert len(monitors) == 1
     assert monitors[0].index == 1
@@ -35,16 +33,21 @@ def test_monitor_listing_excludes_virtual_desktop(monkeypatch):
     assert monitors[0].height == 1
 
 
-def test_capture_worker_emits_a_detached_qimage(qapp, monkeypatch):
-    monkeypatch.setattr(capture.mss, "mss", FakeMSS)
-    worker = capture.ScreenCaptureWorker(monitor_index=1, interval_ms=50)
-    spy = QSignalSpy(worker.frame_ready)
-    worker.start()
-    if spy.count() == 0:
-        assert spy.wait(2000)
-    worker.requestInterruption()
-    assert worker.wait(2000)
-    assert spy.count() >= 1
-    image = spy.at(0)[0]
+def test_single_frame_capture_returns_detached_qimage(monkeypatch):
+    monkeypatch.setattr(capture.mss, "MSS", FakeMSS)
+    with capture.mss.MSS() as source:
+        image = capture.capture_monitor_frame(source, 1)
     assert image.width() == 2
     assert image.height() == 1
+    assert image.pixelColor(0, 0).red() == 255
+    assert image.pixelColor(1, 0).green() == 255
+
+
+def test_capture_rejects_missing_monitor():
+    source = FakeMSS()
+    try:
+        capture.capture_monitor_frame(source, 2)
+    except ValueError as exc:
+        assert "no longer available" in str(exc)
+    else:
+        raise AssertionError("Expected unavailable monitor to be rejected")

@@ -38,5 +38,5 @@ def run_ocr_smoke() -> list[str]:
     if texts is None or len(texts) == 0:
         raise RuntimeError("OCR inference returned no text; recognition was not verified.")
     recognized = [str(text) for text in texts]
-    print(f"OCR model initialization and text recognition succeeded: {recognized!r}")
+    print(f"OCR model initialization and text recognition succeeded: {ascii(recognized)}")
     return recognized

@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from .capture import ScreenCaptureWorker, list_monitors
+from .capture import ScreenCaptureWorker, list_monitors, match_screen_for_monitor
 from .overlay import OverlayWindow
 from .ocr import JapaneseOCRWorker
 
@@ -256,8 +256,11 @@ class MainWindow(QMainWindow):
             self.status_label.setText("No display is available for the overlay.")
             return
         monitor_index = self.monitor_combo.currentData()
-        position = max(0, int(monitor_index or 1) - 1)
-        target_screen = app_screens[min(position, len(app_screens) - 1)]
+        monitor = next((item for item in self._monitors if item.index == monitor_index), None)
+        target_screen = match_screen_for_monitor(monitor, app_screens) if monitor else None
+        if target_screen is None:
+            self.status_label.setText("Could not match the selected capture monitor to a display.")
+            return
         if self.overlay is None:
             self.overlay = OverlayWindow(target_screen.geometry())
         else:
@@ -336,8 +339,10 @@ class MainWindow(QMainWindow):
         if not screens:
             return
         monitor_index = self.monitor_combo.currentData()
-        position = max(0, int(monitor_index or 1) - 1)
-        self.overlay.setGeometry(screens[min(position, len(screens) - 1)].geometry())
+        monitor = next((item for item in self._monitors if item.index == monitor_index), None)
+        target_screen = match_screen_for_monitor(monitor, screens) if monitor else None
+        if target_screen is not None:
+            self.overlay.setGeometry(target_screen.geometry())
 
     def hide_overlay(self) -> None:
         if self.overlay is not None:

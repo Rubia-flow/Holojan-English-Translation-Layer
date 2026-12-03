@@ -4,7 +4,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import mss
-from PySide6.QtCore import QImage, QThread, Signal
+from PySide6.QtCore import QThread, Signal
+from PySide6.QtGui import QImage
 
 
 @dataclass(frozen=True)

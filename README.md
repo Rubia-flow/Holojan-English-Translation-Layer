@@ -1,35 +1,10 @@
-## Project links
-
-- Repository : This Link Repo
-- Releases : The link for release
-
-| Japanese | Display term | Explanation |
-|---|---|---|
-| カン | **KAN** | Declare four identical tiles |
-| ロン | **RON** | Win on another player's discard |
-| チー | **CHI** | Call a sequence |
-| ポン | **PON** | Call a triplet |
-| ツモ | **TSUMO** | Win by self-draw |
-| 立直 | **RIICHI** | Declare a ready hand |
-| 聴牌 | **TENPAI** | One tile away from a winning hand |
-| ドラ | **DORA** | Bonus tile |
-
----
-### Translation priority
-
-| Detected text | Translation path | Example output |
-|---|---|---|
-| Established Mahjong term | Glossary takes priority | カン → **KAN** |
-| Ordinary game UI text | Offline Japanese-to-English fallback | English wording that fits the UI |
-| Player/talent name | Preserve recognized proper noun | Keep the name unchanged |
-
 # Holojan English Translation Layer
 
-An unofficial desktop overlay to help English-speaking players understand Hololive Mahjong (Holojan), while keeping the original game visible and unchanged.
+An unofficial Windows desktop overlay to help English-speaking players understand Hololive Mahjong (Holojan), while keeping the original game visible and unchanged.
 
-> **Status: M0 — foundation only.** This commit establishes the glossary, conventions, project layout and tests. A functional overlay, screen capture, OCR and tile recognition are not implemented yet.
+> **Current development: M1 implementation in progress.** The control panel, transparent overlay surface, monitor capture worker, live preview, and controls are being implemented on the `milestone/m1-overlay-capture` branch. This is not yet a verified user-ready release.
 
-## Principles
+## Product principles
 - Draw English labels in a separate transparent overlay; do not modify the game or its assets.
 - Preserve original Japanese text and tile artwork.
 - Use established Riichi Mahjong terms: カン → **KAN**, ロン → **RON**, チー → **CHI**, ポン → **PON**, ツモ → **TSUMO**, 立直 → **RIICHI**, 聴牌 → **TENPAI**, ドラ → **DORA**.
@@ -37,28 +12,33 @@ An unofficial desktop overlay to help English-speaking players understand Hololi
 - Translation and tile markers must be independently configurable.
 - Prefer local processing. If recognition confidence is low, do not guess.
 
+## M1 application controls
+- Choose a physical monitor and refresh the monitor list.
+- Start/stop background screen capture and inspect its live preview.
+- Show/hide a transparent always-on-top overlay.
+- Enable/disable mouse click-through.
+- Toggle the overlay's test indicator.
+- Adjust overlay opacity and capture interval.
+- Persist monitor and overlay settings between launches.
+
+M1 is infrastructure only: it does not translate Japanese text or identify Mahjong tiles yet. The capture preview is a monitor preview and may include other visible desktop windows.
+
 ## Platform
-Windows desktop first. Browser and mobile support are future targets and may require different capture/overlay implementations.
+Windows desktop first. Browser and mobile support are future targets and may need separate capture/overlay implementations.
 
 ## Planned pipeline
-Capture selected Holojan window/region → detect text and tile regions → OCR/classify → confidence filter → glossary lookup → render translated labels and tile markers in a separate overlay.
+Capture selected Holojan monitor/region → detect text and tile regions → OCR/classify → confidence filter → glossary lookup → render translated labels and tile markers in a separate overlay.
 
 ## Milestones
 | Milestone | Goal | Status |
 |---|---|---|
-| M0 | Repository foundation, glossary and conventions | In progress |
-| M1 | Transparent overlay and screen capture | Not implemented |
+| M0 | Repository foundation, glossary and conventions | Complete |
+| M1 | Transparent overlay and screen capture | Implementation / verification in progress |
 | M2 | Japanese UI OCR and glossary translation | Not implemented |
 | M3 | Mahjong tile recognition and corner markers | Not implemented |
 | M4 | Dynamic table layout tracking | Not implemented |
 | M5 | Performance, scaling and reliability | Not implemented |
 | M6 | Packaged release and end-to-end verification | Not implemented |
-
-## Layout
-- `data/glossary/` — Mahjong terminology and tile marker definitions.
-- `docs/` — architecture and milestone acceptance criteria.
-- `src/holojan_overlay/` — application code.
-- `tests/` — automated tests.
 
 ## Development setup
 Python 3.11+ (PowerShell):
@@ -68,9 +48,11 @@ py -3.11 -m venv .venv
 python -m pip install --upgrade pip
 pip install -e ".[dev]"
 pytest
+holojan-overlay
 ```
-M0 is not a playable application. M1 will add the first runnable overlay window and capture loop.
 
----
+## Releases
+Each milestone needs acceptance criteria and tests. Tag verified checkpoints. Do not call a milestone playable merely because the app starts; verify every control and feature against real Holojan gameplay. A GitHub release is prepared when the milestone is ready for user testing, with a build and explicit test instructions.
 
-HoloJan Translator is an independent fan-made companion project. It is not an official COVER Corporation or HoloLive product and is not affiliated with the game developers.
+## Disclaimer
+Unofficial fan-made utility; not affiliated with or endorsed by COVER Corporation, Aiming Inc., or Hololive. Game names, assets, character art and third-party materials remain the property of their owners. Do not redistribute extracted game assets or proprietary files.

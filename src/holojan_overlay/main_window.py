@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
 
 from .capture import ScreenCaptureWorker, list_monitors
 from .overlay import OverlayWindow
+from .ocr import JapaneseOCRWorker
 
 
 class MainWindow(QMainWindow):
@@ -29,6 +30,7 @@ class MainWindow(QMainWindow):
         self.settings = QSettings("Rubia-flow", "HolojanEnglishTranslationLayer")
         self.capture_worker: ScreenCaptureWorker | None = None
         self.overlay: OverlayWindow | None = None
+        self.ocr_worker: JapaneseOCRWorker | None = None
         self._monitors = []
 
         central = QWidget(self)
@@ -110,6 +112,25 @@ class MainWindow(QMainWindow):
         overlay_layout.addLayout(opacity_row)
         root.addWidget(overlay_group)
 
+        translation_group = QGroupBox("Japanese UI translation · M2")
+        translation_layout = QVBoxLayout(translation_group)
+        translation_buttons = QHBoxLayout()
+        self.start_translation_button = QPushButton("Start Japanese translation")
+        self.start_translation_button.setObjectName("startTranslationButton")
+        self.stop_translation_button = QPushButton("Stop translation")
+        self.stop_translation_button.setObjectName("stopTranslationButton")
+        self.stop_translation_button.setEnabled(False)
+        translation_buttons.addWidget(self.start_translation_button)
+        translation_buttons.addWidget(self.stop_translation_button)
+        translation_layout.addLayout(translation_buttons)
+        translation_note = QLabel(
+            "Local Japanese OCR · exact Mahjong glossary matches only · "
+            "unknown or low-confidence text stays unchanged."
+        )
+        translation_note.setWordWrap(True)
+        translation_layout.addWidget(translation_note)
+        root.addWidget(translation_group)
+
         preview_group = QGroupBox("Live capture preview")
         preview_layout = QVBoxLayout(preview_group)
         self.preview_label = QLabel("Capture is stopped. Select a monitor and press Start capture.")
@@ -137,6 +158,8 @@ class MainWindow(QMainWindow):
         self.indicator_checkbox.toggled.connect(self._apply_indicator)
         self.opacity_slider.valueChanged.connect(self._apply_opacity)
         self.monitor_combo.currentIndexChanged.connect(self._move_overlay_to_selected_monitor)
+        self.start_translation_button.clicked.connect(self.start_translation)
+        self.stop_translation_button.clicked.connect(self.stop_translation)
 
         self.refresh_monitors()
         self._restore_settings()
@@ -236,6 +259,51 @@ class MainWindow(QMainWindow):
         self.hide_overlay_button.setEnabled(True)
         self.status_label.setText("Overlay visible on the selected monitor.")
 
+    def start_translation(self) -> None:
+        if self.ocr_worker is not None and self.ocr_worker.isRunning():
+            return
+        monitor_index = self.monitor_combo.currentData()
+        if monitor_index is None:
+            self.status_label.setText("Select an available monitor before starting translation.")
+            return
+        if self.overlay is None or not self.overlay.isVisible():
+            self.show_overlay()
+        if self.overlay is None or not self.overlay.isVisible():
+            return
+        self.ocr_worker = JapaneseOCRWorker(int(monitor_index), interval_ms=900, min_confidence=0.75)
+        self.ocr_worker.labels_ready.connect(self.overlay.set_translation_labels)
+        self.ocr_worker.status.connect(self.status_label.setText)
+        self.ocr_worker.error.connect(self._translation_failed)
+        self.ocr_worker.finished.connect(self._translation_finished)
+        self.ocr_worker.start()
+        self.start_translation_button.setEnabled(False)
+        self.stop_translation_button.setEnabled(True)
+        self.status_label.setText("Starting local Japanese OCR…")
+
+    def stop_translation(self) -> None:
+        worker = self.ocr_worker
+        if worker is not None and worker.isRunning():
+            worker.stop()
+            if not worker.wait(5000):
+                self.status_label.setText("OCR is still stopping. Please wait.")
+                return
+        self._translation_finished()
+
+    def _translation_finished(self) -> None:
+        worker = self.ocr_worker
+        if worker is not None and worker.isRunning():
+            return
+        self.ocr_worker = None
+        self.start_translation_button.setEnabled(True)
+        self.stop_translation_button.setEnabled(False)
+        if self.overlay is not None:
+            self.overlay.set_translation_labels([])
+        self.status_label.setText("Japanese translation stopped.")
+
+    def _translation_failed(self, message: str) -> None:
+        self.stop_translation()
+        self.status_label.setText(f"Japanese OCR error: {message}")
+
     def _application_screens(self):
         from PySide6.QtGui import QGuiApplication
         return QGuiApplication.screens()
@@ -288,6 +356,10 @@ class MainWindow(QMainWindow):
         self.click_through_checkbox.setChecked(click_through)
 
     def closeEvent(self, event) -> None:  # noqa: N802 - Qt override
+        self.stop_translation()
+        if self.ocr_worker is not None and self.ocr_worker.isRunning():
+            event.ignore()
+            return
         self.stop_capture()
         if self.capture_worker is not None and self.capture_worker.isRunning():
             self.status_label.setText("Capture is still stopping; close the application again in a moment.")

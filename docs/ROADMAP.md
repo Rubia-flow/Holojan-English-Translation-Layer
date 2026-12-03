@@ -7,11 +7,18 @@
 - [x] Basic glossary tests added
 
 ## M1 — Overlay and capture
-- [ ] Transparent always-on-top overlay
-- [ ] Select target Holojan window or screen region
-- [ ] Toggle overlay visibility
-- [ ] Optional click-through mode
-- [ ] Test multiple resolutions and Windows display scaling
+- [x] Transparent always-on-top overlay surface
+- [x] Monitor enumeration and selection
+- [x] Start/stop background screen capture
+- [x] Live capture preview in the control panel
+- [x] Show/hide overlay controls
+- [x] Click-through toggle
+- [x] Overlay indicator toggle
+- [x] Overlay opacity control
+- [x] Configurable capture interval
+- [x] Persist monitor and overlay settings
+- [ ] Verify real capture and click-through behavior on the user's Windows desktop
+- [ ] Test multiple physical displays and Windows scaling
 
 ## M2 — Japanese UI translation
 - [ ] OCR selected regions

@@ -57,19 +57,18 @@ class OverlayWindow(QWidget):
         self.update()
 
     def paintEvent(self, event) -> None:  # noqa: N802 - Qt override
-        if not self._indicator_visible:
-            return
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor(18, 24, 38, 205))
-        painter.drawRoundedRect(18, 18, 300, 48, 10, 10)
-        painter.setPen(QColor(255, 255, 255))
-        font = QFont("Segoe UI", 11)
-        font.setBold(True)
-        painter.setFont(font)
-        painter.drawText(32, 48, "HOLOJAN OVERLAY ACTIVE")
-        painter.end()
+        if self._indicator_visible:
+            painter = QPainter(self)
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor(18, 24, 38, 205))
+            painter.drawRoundedRect(18, 18, 300, 48, 10, 10)
+            painter.setPen(QColor(255, 255, 255))
+            font = QFont("Segoe UI", 11)
+            font.setBold(True)
+            painter.setFont(font)
+            painter.drawText(32, 48, "HOLOJAN OVERLAY ACTIVE")
+            painter.end()
         if self._translation_labels:
             painter = QPainter(self)
             painter.setRenderHint(QPainter.RenderHint.Antialiasing)

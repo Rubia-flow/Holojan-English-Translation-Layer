@@ -1,3 +1,5 @@
+from PySide6.QtCore import QRect
+
 from holojan_overlay import capture
 
 
@@ -31,6 +33,8 @@ def test_monitor_listing_excludes_virtual_desktop(monkeypatch):
     assert monitors[0].index == 1
     assert monitors[0].width == 2
     assert monitors[0].height == 1
+    assert monitors[0].left == 0
+    assert monitors[0].top == 0
 
 
 def test_single_frame_capture_returns_detached_qimage(monkeypatch):
@@ -51,3 +55,29 @@ def test_capture_rejects_missing_monitor():
         assert "no longer available" in str(exc)
     else:
         raise AssertionError("Expected unavailable monitor to be rejected")
+
+
+class FakeScreen:
+    def __init__(self, geometry, dpr=1.0):
+        self._geometry = geometry
+        self._dpr = dpr
+
+    def geometry(self):
+        return self._geometry
+
+    def devicePixelRatio(self):
+        return self._dpr
+
+
+def test_monitor_matching_uses_geometry_not_qt_screen_order():
+    right = FakeScreen(QRect(1920, 0, 1920, 1080))
+    left = FakeScreen(QRect(0, 0, 1920, 1080))
+    monitor = capture.MonitorInfo(1, "left", 1920, 1080, 0, 0)
+    assert capture.match_screen_for_monitor(monitor, [right, left]) is left
+
+
+def test_monitor_matching_accounts_for_qt_device_pixel_ratio():
+    scaled_screen = FakeScreen(QRect(0, 0, 1280, 720), dpr=1.5)
+    other_screen = FakeScreen(QRect(1280, 0, 1280, 720), dpr=1.0)
+    monitor = capture.MonitorInfo(1, "scaled", 1920, 1080, 0, 0)
+    assert capture.match_screen_for_monitor(monitor, [other_screen, scaled_screen]) is scaled_screen

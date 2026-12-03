@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "source_language": "ja",
+  "display_language": "en",
+  "entries": [
+    {"source":"カン","display":"KAN","category":"riichi_mahjong","explanation":"Declare four identical tiles.","match":"exact"},
+    {"source":"ロン","display":"RON","category":"riichi_mahjong","explanation":"Win on another player's discard.","match":"exact"},
+    {"source":"チー","display":"CHI","category":"riichi_mahjong","explanation":"Call a sequence.","match":"exact"},
+    {"source":"ポン","display":"PON","category":"riichi_mahjong","explanation":"Call a triplet.","match":"exact"},
+    {"source":"ツモ","display":"TSUMO","category":"riichi_mahjong","explanation":"Win by self-draw.","match":"exact"},
+    {"source":"立直","display":"RIICHI","category":"riichi_mahjong","explanation":"Declare a ready hand.","match":"exact"},
+    {"source":"聴牌","display":"TENPAI","category":"riichi_mahjong","explanation":"A hand one tile away from winning.","match":"exact"},
+    {"source":"ドラ","display":"DORA","category":"riichi_mahjong","explanation":"Bonus tile.","match":"exact"}
+  ]
+}

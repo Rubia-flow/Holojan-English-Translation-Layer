@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "placement": "top_right",
+  "preserve_original_tile_art": true,
+  "suits": {
+    "manzu": {"markers": {"1":"1","2":"2","3":"3","4":"4","5":"5","6":"6","7":"7","8":"8","9":"9"}},
+    "souzu": {"markers": {"1":"1","2":"2","3":"3","4":"4","5":"5","6":"6","7":"7","8":"8","9":"9"}},
+    "pinzu": {"markers": {"1":"1","2":"2","3":"3","4":"4","5":"5","6":"6","7":"7","8":"8","9":"9"}}
+  },
+  "honors": {"east":"E","south":"S","west":"W","north":"N","white_dragon":"WH","green_dragon":"GR","red_dragon":"RD"}
+}

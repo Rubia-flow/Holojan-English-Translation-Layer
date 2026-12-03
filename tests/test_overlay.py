@@ -20,3 +20,12 @@ def test_overlay_controls_update_state(qapp):
     overlay.set_indicator_visible(False)
     assert not overlay.indicator_visible
     overlay.close()
+
+
+def test_overlay_accepts_capture_to_logical_scale(qapp):
+    overlay = OverlayWindow(qapp.primaryScreen().geometry())
+    overlay.set_capture_scale(1.5)
+    assert overlay._capture_scale == 1.5
+    overlay.set_capture_scale(0)
+    assert overlay._capture_scale == 0.5
+    overlay.close()

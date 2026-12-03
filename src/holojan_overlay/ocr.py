@@ -43,8 +43,12 @@ def translate_ocr_result(result, glossary: dict[str, str], min_confidence: float
     if result is None:
         return []
     boxes = getattr(result, "boxes", None)
-    texts = getattr(result, "txts", None) or ()
-    scores = getattr(result, "scores", None) or ()
+    texts = getattr(result, "txts", None)
+    scores = getattr(result, "scores", None)
+    if texts is None:
+        texts = ()
+    if scores is None:
+        scores = ()
     if boxes is None:
         return []
     labels = []
@@ -96,6 +100,7 @@ class JapaneseOCRWorker(QThread):
             })
             glossary = load_glossary()
             self.status.emit("Japanese OCR ready · glossary-only translation")
+            previous_labels = None
             with mss.MSS() as capture:
                 if self.monitor_index <= 0 or self.monitor_index >= len(capture.monitors):
                     raise ValueError(f"Monitor {self.monitor_index} is no longer available")
@@ -107,7 +112,11 @@ class JapaneseOCRWorker(QThread):
                     )[:, :, ::-1].copy()
                     result = engine(frame)
                     labels = translate_ocr_result(result, glossary, self.min_confidence)
-                    self.labels_ready.emit(labels)
+                    # Avoid repainting the overlay when the recognized content has not changed.
+                    # Emit an empty list once when labels disappear so stale text is cleared.
+                    if labels != previous_labels:
+                        self.labels_ready.emit(labels)
+                        previous_labels = labels
                     self.msleep(self.interval_ms)
         except Exception as exc:
             self.error.emit(str(exc))

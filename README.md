@@ -1,3 +1,28 @@
+## Project links
+
+- Repository : This Link Repo
+- Releases : The link for release
+
+| Japanese | Display term | Explanation |
+|---|---|---|
+| カン | **KAN** | Declare four identical tiles |
+| ロン | **RON** | Win on another player's discard |
+| チー | **CHI** | Call a sequence |
+| ポン | **PON** | Call a triplet |
+| ツモ | **TSUMO** | Win by self-draw |
+| 立直 | **RIICHI** | Declare a ready hand |
+| 聴牌 | **TENPAI** | One tile away from a winning hand |
+| ドラ | **DORA** | Bonus tile |
+
+---
+### Translation priority
+
+| Detected text | Translation path | Example output |
+|---|---|---|
+| Established Mahjong term | Glossary takes priority | カン → **KAN** |
+| Ordinary game UI text | Offline Japanese-to-English fallback | English wording that fits the UI |
+| Player/talent name | Preserve recognized proper noun | Keep the name unchanged |
+
 # Holojan English Translation Layer
 
 An unofficial desktop overlay to help English-speaking players understand Hololive Mahjong (Holojan), while keeping the original game visible and unchanged.
@@ -46,8 +71,6 @@ pytest
 ```
 M0 is not a playable application. M1 will add the first runnable overlay window and capture loop.
 
-## Releases
-Each milestone needs acceptance criteria and tests. Tag verified checkpoints. Do not call a milestone playable merely because the app starts; verify translation and tile markers against real Holojan gameplay.
+---
 
-## Disclaimer
-Unofficial fan-made utility; not affiliated with or endorsed by COVER Corporation, Aiming Inc., or Hololive. Game names, assets, character art and third-party materials remain the property of their owners. Do not redistribute extracted game assets or proprietary files.
+HoloJan Translator is an independent fan-made companion project. It is not an official COVER Corporation or HoloLive product and is not affiliated with the game developers.

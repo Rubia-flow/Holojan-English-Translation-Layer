@@ -25,8 +25,9 @@
 - [x] Exact glossary lookup for established Mahjong terms
 - [x] Position English labels using OCR text bounding boxes
 - [x] Confidence threshold; unknown text is not guessed or overlaid
-- [ ] Expand the glossary for Holojan-specific UI text and common game prompts
-- [ ] Restrict OCR to configurable UI regions and suppress repeated unchanged detections
+- [x] Expand the initial glossary with common Mahjong scoring and UI terms (Holojan-specific additions still require screenshots)
+- [x] Suppress repeated unchanged detections
+- [ ] Restrict OCR to configurable UI regions
 - [ ] Verify recognition accuracy and label placement against real Holojan screenshots
 
 ## M3 — Mahjong tile markers

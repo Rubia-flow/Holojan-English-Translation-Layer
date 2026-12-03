@@ -289,6 +289,10 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event) -> None:  # noqa: N802 - Qt override
         self.stop_capture()
+        if self.capture_worker is not None and self.capture_worker.isRunning():
+            self.status_label.setText("Capture is still stopping; close the application again in a moment.")
+            event.ignore()
+            return
         if self.overlay is not None:
             self.overlay.close()
             self.overlay = None

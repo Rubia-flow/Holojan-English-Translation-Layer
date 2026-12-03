@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from threading import Event
@@ -24,7 +25,11 @@ class TranslationLabel:
 
 def load_glossary(path: str | Path | None = None) -> dict[str, str]:
     if path is None:
-        path = Path(__file__).resolve().parents[2] / "data" / "glossary" / "mahjong_terms.json"
+        if getattr(sys, "frozen", False):
+            root = Path(sys._MEIPASS)
+        else:
+            root = Path(__file__).resolve().parents[2]
+        path = root / "data" / "glossary" / "mahjong_terms.json"
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     return {
         str(entry["source"]): str(entry["display"])

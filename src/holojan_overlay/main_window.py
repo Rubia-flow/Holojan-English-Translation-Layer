@@ -38,8 +38,8 @@ class MainWindow(QMainWindow):
         root = QVBoxLayout(central)
 
         intro = QLabel(
-            "M1 · Transparent overlay and screen capture\n"
-            "The original game remains underneath. This milestone does not translate text yet."
+            "M1 · Transparent overlay and screen capture · M2 · Japanese glossary translation\n"
+            "The original game remains visible. Translation is limited to exact, recognized glossary terms."
         )
         intro.setWordWrap(True)
         root.addWidget(intro)

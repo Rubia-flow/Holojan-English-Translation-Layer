@@ -17,6 +17,8 @@
 - [x] Overlay opacity control
 - [x] Configurable capture interval
 - [x] Persist monitor and overlay settings
+- [x] Match MSS monitors to Qt screens using geometry rather than enumeration order
+- [x] Scale OCR label coordinates for the selected screen's device-pixel ratio
 - [ ] Verify real capture and click-through behavior on the user's Windows desktop
 - [ ] Test multiple physical displays and Windows scaling
 
@@ -29,6 +31,8 @@
 - [x] Suppress repeated unchanged detections
 - [ ] Restrict OCR to configurable UI regions
 - [ ] Verify recognition accuracy and label placement against real Holojan screenshots
+- [ ] Pass the new real-text Japanese model initialization/inference check in Windows CI
+- [ ] Pass the packaged executable OCR inference check in Windows CI
 
 ## M3 — Mahjong tile markers
 - [ ] Detect tile bounding boxes
@@ -51,5 +55,5 @@
 
 ## M6 — Release
 - [ ] End-to-end verification against real Holojan gameplay
-- [ ] Package Windows application
+- [ ] Build and verify the single-file Windows ZIP artifact in CI
 - [ ] Publish release notes and known limitations

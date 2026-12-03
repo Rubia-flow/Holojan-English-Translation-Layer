@@ -40,14 +40,14 @@ def load_glossary(path: str | Path | None = None) -> dict[str, str]:
 
 def create_ocr_engine():
     """Create the configured Japanese OCR engine; model loading occurs on first inference."""
-    from rapidocr import RapidOCR
+    from rapidocr import EngineType, ModelType, OCRVersion, RapidOCR
 
     return RapidOCR(params={
-        "Det.engine_type": "onnxruntime",
-        "Rec.engine_type": "onnxruntime",
+        "Det.engine_type": EngineType.ONNXRUNTIME,
+        "Rec.engine_type": EngineType.ONNXRUNTIME,
         "Rec.lang_type": "japan",
-        "Rec.model_type": "mobile",
-        "Rec.ocr_version": "PP-OCRv4",
+        "Rec.model_type": ModelType.MOBILE,
+        "Rec.ocr_version": OCRVersion.PPOCRV4,
     })
 
 

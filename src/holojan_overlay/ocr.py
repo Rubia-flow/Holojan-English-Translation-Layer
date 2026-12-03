@@ -1,0 +1,108 @@
+"""Japanese OCR and conservative glossary translation for M2."""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+from threading import Event
+
+import mss
+import numpy as np
+from PySide6.QtCore import QThread, Signal
+
+
+@dataclass(frozen=True)
+class TranslationLabel:
+    source: str
+    display: str
+    x: int
+    y: int
+    width: int
+    height: int
+    confidence: float
+
+
+def load_glossary(path: str | Path | None = None) -> dict[str, str]:
+    if path is None:
+        path = Path(__file__).resolve().parents[2] / "data" / "glossary" / "mahjong_terms.json"
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    return {
+        str(entry["source"]): str(entry["display"])
+        for entry in data.get("entries", [])
+        if entry.get("match") == "exact" and entry.get("source") and entry.get("display")
+    }
+
+
+def translate_ocr_result(result, glossary: dict[str, str], min_confidence: float = 0.75) -> list[TranslationLabel]:
+    """Translate only exact, known glossary strings; unknown text is deliberately omitted."""
+    if result is None:
+        return []
+    boxes = getattr(result, "boxes", None)
+    texts = getattr(result, "txts", None) or ()
+    scores = getattr(result, "scores", None) or ()
+    if boxes is None:
+        return []
+    labels = []
+    for box, text, score in zip(boxes, texts, scores):
+        source = str(text).strip()
+        confidence = float(score)
+        display = glossary.get(source)
+        if not display or confidence < min_confidence:
+            continue
+        xs = [float(point[0]) for point in box]
+        ys = [float(point[1]) for point in box]
+        left, top = int(min(xs)), int(min(ys))
+        right, bottom = int(max(xs)), int(max(ys))
+        labels.append(TranslationLabel(
+            source, display, left, top, max(1, right-left), max(1, bottom-top), confidence
+        ))
+    return labels
+
+
+class JapaneseOCRWorker(QThread):
+    """Capture and OCR a monitor off the UI thread; emits only glossary-backed labels."""
+
+    labels_ready = Signal(list)
+    status = Signal(str)
+    error = Signal(str)
+
+    def __init__(self, monitor_index: int, interval_ms: int = 900,
+                 min_confidence: float = 0.75, parent=None):
+        super().__init__(parent)
+        self.monitor_index = monitor_index
+        self.interval_ms = max(500, interval_ms)
+        self.min_confidence = min(1.0, max(0.0, min_confidence))
+        self._stop_event = Event()
+
+    def stop(self):
+        self._stop_event.set()
+        self.requestInterruption()
+
+    def run(self):
+        try:
+            from rapidocr import RapidOCR
+            self.status.emit("Loading Japanese OCR model (first launch may take longer)…")
+            engine = RapidOCR(params={
+                "Det.engine_type": "onnxruntime",
+                "Rec.engine_type": "onnxruntime",
+                "Rec.lang_type": "japan",
+                "Rec.model_type": "mobile",
+                "Rec.ocr_version": "PP-OCRv4",
+            })
+            glossary = load_glossary()
+            self.status.emit("Japanese OCR ready · glossary-only translation")
+            with mss.MSS() as capture:
+                if self.monitor_index <= 0 or self.monitor_index >= len(capture.monitors):
+                    raise ValueError(f"Monitor {self.monitor_index} is no longer available")
+                monitor = capture.monitors[self.monitor_index]
+                while not self._stop_event.is_set() and not self.isInterruptionRequested():
+                    shot = capture.grab(monitor)
+                    frame = np.frombuffer(shot.rgb, dtype=np.uint8).reshape(
+                        shot.height, shot.width, 3
+                    )[:, :, ::-1].copy()
+                    result = engine(frame)
+                    labels = translate_ocr_result(result, glossary, self.min_confidence)
+                    self.labels_ready.emit(labels)
+                    self.msleep(self.interval_ms)
+        except Exception as exc:
+            self.error.emit(str(exc))

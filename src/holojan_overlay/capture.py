@@ -18,7 +18,7 @@ class MonitorInfo:
 
 def list_monitors() -> list[MonitorInfo]:
     """Return physical monitors (MSS index 0 is the combined virtual desktop)."""
-    with mss.mss() as capture:
+    with mss.MSS() as capture:
         monitors = capture.monitors[1:]
         return [
             MonitorInfo(
@@ -29,6 +29,21 @@ def list_monitors() -> list[MonitorInfo]:
             )
             for index, monitor in enumerate(monitors, start=1)
         ]
+
+
+def capture_monitor_frame(capture, monitor_index: int) -> QImage:
+    """Capture one monitor and return an image detached from MSS's frame buffer."""
+    if monitor_index <= 0 or monitor_index >= len(capture.monitors):
+        raise ValueError(f"Monitor {monitor_index} is no longer available")
+    monitor = capture.monitors[monitor_index]
+    shot = capture.grab(monitor)
+    return QImage(
+        shot.rgb,
+        shot.width,
+        shot.height,
+        shot.width * 3,
+        QImage.Format.Format_RGB888,
+    ).copy()
 
 
 class ScreenCaptureWorker(QThread):
@@ -44,20 +59,9 @@ class ScreenCaptureWorker(QThread):
 
     def run(self) -> None:
         try:
-            with mss.mss() as capture:
-                if self.monitor_index <= 0 or self.monitor_index >= len(capture.monitors):
-                    raise ValueError(f"Monitor {self.monitor_index} is no longer available")
-
-                monitor = capture.monitors[self.monitor_index]
+            with mss.MSS() as capture:
                 while not self.isInterruptionRequested():
-                    shot = capture.grab(monitor)
-                    image = QImage(
-                        shot.rgb,
-                        shot.width,
-                        shot.height,
-                        shot.width * 3,
-                        QImage.Format.Format_RGB888,
-                    ).copy()
+                    image = capture_monitor_frame(capture, self.monitor_index)
                     self.frame_ready.emit(image)
                     self.msleep(self.interval_ms)
         except Exception as exc:  # surfaced to the control panel

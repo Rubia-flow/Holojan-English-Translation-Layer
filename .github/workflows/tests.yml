@@ -29,7 +29,7 @@ jobs:
       - name: Build Windows executable
         run: |
           pip install pyinstaller
-          pyinstaller --noconfirm --clean --windowed --name HolojanEnglishTranslationLayer --paths src --collect-all PySide6 --collect-all mss run_app.py
+          pyinstaller --noconfirm --clean --windowed --name HolojanEnglishTranslationLayer --paths src run_app.py
       - name: Smoke-test packaged application startup
         shell: pwsh
         run: |

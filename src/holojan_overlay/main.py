@@ -1,9 +1,19 @@
-"""Application entry point; the functional overlay is planned for M1."""
+"""Launch the Holojan Translation Layer desktop application."""
+import sys
+
+from PySide6.QtWidgets import QApplication
+
+from .main_window import MainWindow
 
 
-def main() -> None:
-    raise SystemExit("M0 scaffold only: the Holojan screen overlay is not implemented yet.")
+def main() -> int:
+    app = QApplication(sys.argv)
+    app.setApplicationName("Holojan English Translation Layer")
+    app.setOrganizationName("Rubia-flow")
+    window = MainWindow()
+    window.show()
+    return app.exec()
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

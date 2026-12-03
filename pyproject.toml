@@ -5,14 +5,17 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "holojan-english-translation-layer"
 version = "0.1.0"
-description = "Unofficial English overlay scaffold for Hololive Mahjong (Holojan)"
+description = "Unofficial English overlay for Hololive Mahjong (Holojan)"
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
-dependencies = ["PySide6>=6.7", "mss>=9.0", "opencv-python>=4.10", "numpy>=1.26"]
+license = "MIT"
+dependencies = ["PySide6-Essentials>=6.7", "mss>=10.0", "rapidocr>=3.10.0", "onnxruntime>=1.20.0", "Pillow>=10.0"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[project.scripts]
+holojan-overlay = "holojan_overlay.main:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

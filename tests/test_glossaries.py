@@ -11,10 +11,11 @@ def load_json(relative_path: str):
 def test_established_mahjong_terms_are_preserved():
     data = load_json("data/glossary/mahjong_terms.json")
     actual = {entry["source"]: entry["display"] for entry in data["entries"]}
-    assert actual == {
+    established = {
         "カン": "KAN", "ロン": "RON", "チー": "CHI", "ポン": "PON",
         "ツモ": "TSUMO", "立直": "RIICHI", "聴牌": "TENPAI", "ドラ": "DORA",
     }
+    assert {source: actual.get(source) for source in established} == established
 
 
 def test_tile_markers_follow_requested_convention():

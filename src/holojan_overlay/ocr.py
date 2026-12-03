@@ -89,22 +89,23 @@ class JapaneseOCRWorker(QThread):
 
     def run(self):
         try:
-            from rapidocr import RapidOCR
-            self.status.emit("Loading Japanese OCR model (first launch may take longer)…")
-            engine = RapidOCR(params={
-                "Det.engine_type": "onnxruntime",
-                "Rec.engine_type": "onnxruntime",
-                "Rec.lang_type": "japan",
-                "Rec.model_type": "mobile",
-                "Rec.ocr_version": "PP-OCRv4",
-            })
-            glossary = load_glossary()
-            self.status.emit("Japanese OCR ready · glossary-only translation")
-            previous_labels = None
+            # Validate the capture target before spending time downloading/loading models.
             with mss.MSS() as capture:
                 if self.monitor_index <= 0 or self.monitor_index >= len(capture.monitors):
                     raise ValueError(f"Monitor {self.monitor_index} is no longer available")
                 monitor = capture.monitors[self.monitor_index]
+                self.status.emit("Loading Japanese OCR model (first launch may take longer)…")
+                from rapidocr import RapidOCR
+                engine = RapidOCR(params={
+                    "Det.engine_type": "onnxruntime",
+                    "Rec.engine_type": "onnxruntime",
+                    "Rec.lang_type": "japan",
+                    "Rec.model_type": "mobile",
+                    "Rec.ocr_version": "PP-OCRv4",
+                })
+                glossary = load_glossary()
+                self.status.emit("Japanese OCR ready · glossary-only translation")
+                previous_labels = None
                 while not self._stop_event.is_set() and not self.isInterruptionRequested():
                     shot = capture.grab(monitor)
                     frame = np.frombuffer(shot.rgb, dtype=np.uint8).reshape(
@@ -112,7 +113,7 @@ class JapaneseOCRWorker(QThread):
                     )[:, :, ::-1].copy()
                     result = engine(frame)
                     labels = translate_ocr_result(result, glossary, self.min_confidence)
-                    # Avoid repainting the overlay when the recognized content has not changed.
+                    # Avoid repainting the overlay when recognized content has not changed.
                     # Emit an empty list once when labels disappear so stale text is cleared.
                     if labels != previous_labels:
                         self.labels_ready.emit(labels)

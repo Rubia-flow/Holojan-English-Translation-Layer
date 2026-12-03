@@ -1,5 +1,3 @@
-from types import SimpleNamespace
-
 from PySide6.QtTest import QSignalSpy
 
 from holojan_overlay import capture

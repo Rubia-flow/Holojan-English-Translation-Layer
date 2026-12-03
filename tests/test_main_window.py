@@ -1,4 +1,32 @@
+from holojan_overlay import main_window
 from holojan_overlay.main_window import MainWindow
+
+
+class FakeSignal:
+    def connect(self, callback):
+        self.callback = callback
+
+
+class FakeWorker:
+    def __init__(self, monitor_index, interval_ms):
+        self.monitor_index = monitor_index
+        self.interval_ms = interval_ms
+        self.frame_ready = FakeSignal()
+        self.capture_error = FakeSignal()
+        self.finished = FakeSignal()
+        self.running = False
+
+    def isRunning(self):
+        return self.running
+
+    def start(self):
+        self.running = True
+
+    def requestInterruption(self):
+        self.running = False
+
+    def wait(self, _timeout):
+        return True
 
 
 def test_overlay_buttons_show_and_hide_real_overlay(qapp):
@@ -26,8 +54,37 @@ def test_overlay_settings_are_wired_to_controls(qapp):
     window.close()
 
 
-def test_capture_buttons_have_safe_initial_state(qapp):
+def test_capture_start_stop_buttons_control_worker(qapp, monkeypatch):
+    monkeypatch.setattr(main_window, "ScreenCaptureWorker", FakeWorker)
     window = MainWindow()
+    if window.monitor_combo.count() == 0:
+        window.monitor_combo.addItem("Test monitor", 1)
+    window.interval_spin.setValue(400)
+
+    window.start_capture_button.click()
+    assert isinstance(window.capture_worker, FakeWorker)
+    assert window.capture_worker.running
+    assert window.capture_worker.monitor_index == 1
+    assert window.capture_worker.interval_ms == 400
+    assert not window.start_capture_button.isEnabled()
+    assert window.stop_capture_button.isEnabled()
+
+    window.stop_capture_button.click()
+    assert window.capture_worker is None
     assert window.start_capture_button.isEnabled()
     assert not window.stop_capture_button.isEnabled()
+    window.close()
+
+
+def test_refresh_monitors_button_updates_monitor_list(qapp, monkeypatch):
+    from holojan_overlay.capture import MonitorInfo
+
+    monkeypatch.setattr(
+        main_window, "list_monitors",
+        lambda: [MonitorInfo(1, "Test monitor (1920×1080)", 1920, 1080)],
+    )
+    window = MainWindow()
+    window.refresh_monitors_button.click()
+    assert window.monitor_combo.count() == 1
+    assert window.monitor_combo.currentData() == 1
     window.close()

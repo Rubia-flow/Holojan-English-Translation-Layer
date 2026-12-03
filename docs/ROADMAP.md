@@ -21,11 +21,13 @@
 - [ ] Test multiple physical displays and Windows scaling
 
 ## M2 — Japanese UI translation
-- [ ] OCR selected regions
-- [ ] Exact glossary lookup before fallback translation
-- [ ] Position English labels relative to source text
-- [ ] Confidence threshold and duplicate suppression
-- [ ] Unknown text remains unchanged
+- [x] Run Japanese OCR locally on the selected monitor in a background worker
+- [x] Exact glossary lookup for established Mahjong terms
+- [x] Position English labels using OCR text bounding boxes
+- [x] Confidence threshold; unknown text is not guessed or overlaid
+- [ ] Expand the glossary for Holojan-specific UI text and common game prompts
+- [ ] Restrict OCR to configurable UI regions and suppress repeated unchanged detections
+- [ ] Verify recognition accuracy and label placement against real Holojan screenshots
 
 ## M3 — Mahjong tile markers
 - [ ] Detect tile bounding boxes

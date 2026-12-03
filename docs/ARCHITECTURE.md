@@ -4,13 +4,13 @@
 The game remains responsible for its own rendering and input. The utility observes screen pixels and draws a separate transparent overlay. It should not inject code into the game, modify game memory, alter game files, or automate gameplay.
 
 ## Processing pipeline
-Capture → region detection → OCR/tile classification → confidence filter → glossary → overlay layout → render.
+Capture → Japanese OCR → confidence filter → exact Mahjong glossary lookup → overlay layout → render. Tile classification remains a separate later stage.
 
 Keep each stage behind a small interface so it can be tested independently.
 
 ## Text translation
 - Preserve original Japanese UI and artwork.
-- Prefer exact glossary matches for known Mahjong terminology.
+- Use the local RapidOCR Japanese recognition model and exact glossary matches for established Mahjong terminology.
 - Keep standard Mahjong terms separate from Holojan-specific names and UI text.
 - Leave unknown or low-confidence text untranslated rather than guessing.
 - Allow per-region offsets and scaling for different resolutions.

@@ -15,7 +15,7 @@ The current development build provides the M1 desktop foundation:
 - Show or hide the overlay, toggle mouse click-through, show/hide its test indicator, and adjust opacity.
 - Configure the capture interval and retain selected settings between launches.
 
-**Automated verification:** The latest baseline CI run passed automated tests, syntax checks, Windows executable packaging and packaged-app startup. The current release-hardening changes add real Japanese model initialization/inference, packaged OCR inference, monitor geometry matching and a single ZIP artifact; these new checks must pass in CI before a testing release is prepared. Real Holojan gameplay and physical click-through/display behavior still require desktop verification.
+**Automated verification:** Windows CI passed 22 automated tests, Python syntax checks, real Japanese OCR model initialization and text recognition, Windows executable packaging and startup, packaged OCR inference, and creation/upload of the Windows ZIP artifact. Real Holojan gameplay, physical click-through behavior, and multi-monitor/DPI behavior still require desktop verification. [View the successful Windows workflow](https://github.com/Rubia-flow/Holojan-English-Translation-Layer/actions/runs/47131855119).
 
 ## Translation behavior and terminology
 
@@ -69,7 +69,7 @@ pytest
 holojan-overlay
 ```
 
-The Japanese OCR engine downloads its recognition models on first use and runs locally after setup. An internet connection is required for the initial model download; subsequent runs reuse the local model cache. The first OCR startup can take longer than subsequent starts.
+The Windows testing package bundles the Japanese PP-OCRv4 recognition model and the packaged OCR inference check verifies it can load locally. No model download should be needed on first OCR use from that ZIP. When running from a source installation, RapidOCR may download its model files on first use, so an internet connection is required for that setup.
 
 ## Windows testing instructions
 

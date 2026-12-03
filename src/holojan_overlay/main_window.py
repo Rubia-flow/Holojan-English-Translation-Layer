@@ -114,6 +114,16 @@ class MainWindow(QMainWindow):
 
         translation_group = QGroupBox("Japanese UI translation · M2")
         translation_layout = QVBoxLayout(translation_group)
+        translation_interval_row = QHBoxLayout()
+        translation_interval_row.addWidget(QLabel("OCR scan interval (ms)"))
+        self.translation_interval_spin = QSpinBox()
+        self.translation_interval_spin.setObjectName("translationIntervalSpin")
+        self.translation_interval_spin.setRange(500, 5000)
+        self.translation_interval_spin.setSingleStep(250)
+        self.translation_interval_spin.setValue(900)
+        translation_interval_row.addWidget(self.translation_interval_spin)
+        translation_interval_row.addStretch(1)
+        translation_layout.addLayout(translation_interval_row)
         translation_buttons = QHBoxLayout()
         self.start_translation_button = QPushButton("Start Japanese translation")
         self.start_translation_button.setObjectName("startTranslationButton")
@@ -270,7 +280,9 @@ class MainWindow(QMainWindow):
             self.show_overlay()
         if self.overlay is None or not self.overlay.isVisible():
             return
-        self.ocr_worker = JapaneseOCRWorker(int(monitor_index), interval_ms=900, min_confidence=0.75)
+        self.ocr_worker = JapaneseOCRWorker(
+            int(monitor_index), interval_ms=self.translation_interval_spin.value(), min_confidence=0.75
+        )
         self.ocr_worker.labels_ready.connect(self.overlay.set_translation_labels)
         self.ocr_worker.status.connect(self.status_label.setText)
         self.ocr_worker.error.connect(self._translation_failed)
@@ -352,6 +364,8 @@ class MainWindow(QMainWindow):
         self.interval_spin.setValue(max(50, min(2000, interval)))
         opacity = self.settings.value("overlay_opacity", 92, type=int)
         self.opacity_slider.setValue(max(20, min(100, opacity)))
+        translation_interval = self.settings.value("translation_interval", 900, type=int)
+        self.translation_interval_spin.setValue(max(500, min(5000, translation_interval)))
         click_through = self.settings.value("click_through", True, type=bool)
         self.click_through_checkbox.setChecked(click_through)
 
@@ -372,4 +386,5 @@ class MainWindow(QMainWindow):
         self.settings.setValue("capture_interval", self.interval_spin.value())
         self.settings.setValue("overlay_opacity", self.opacity_slider.value())
         self.settings.setValue("click_through", self.click_through_checkbox.isChecked())
+        self.settings.setValue("translation_interval", self.translation_interval_spin.value())
         event.accept()

@@ -124,6 +124,10 @@ def test_translation_buttons_start_and_stop_ocr_worker(qapp, monkeypatch):
     assert window.ocr_worker.running
     assert window.ocr_worker.monitor_index == 1
     assert window.ocr_worker.interval_ms == 900
+    window.translation_interval_spin.setValue(1500)
+    window.stop_translation_button.click()
+    window.start_translation_button.click()
+    assert window.ocr_worker.interval_ms == 1500
     assert not window.start_translation_button.isEnabled()
     assert window.stop_translation_button.isEnabled()
 

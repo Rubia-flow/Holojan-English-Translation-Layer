@@ -31,8 +31,8 @@
 - [x] Suppress repeated unchanged detections
 - [ ] Restrict OCR to configurable UI regions
 - [ ] Verify recognition accuracy and label placement against real Holojan screenshots
-- [ ] Pass the new real-text Japanese model initialization/inference check in Windows CI
-- [ ] Pass the packaged executable OCR inference check in Windows CI
+- [x] Pass the real-text Japanese model initialization/inference check in Windows CI
+- [x] Pass the packaged executable OCR inference check in Windows CI
 
 ## M3 — Mahjong tile markers
 - [ ] Detect tile bounding boxes
@@ -55,5 +55,5 @@
 
 ## M6 — Release
 - [ ] End-to-end verification against real Holojan gameplay
-- [ ] Build and verify the single-file Windows ZIP artifact in CI
+- [x] Build and upload the Windows ZIP artifact in CI
 - [ ] Publish release notes and known limitations

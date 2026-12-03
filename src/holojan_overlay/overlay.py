@@ -21,6 +21,7 @@ class OverlayWindow(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
         self._click_through = False
         self._indicator_visible = True
+        self._translation_labels = []
         self.setGeometry(geometry)
         self.setWindowOpacity(0.92)
 
@@ -51,6 +52,10 @@ class OverlayWindow(QWidget):
         self._indicator_visible = bool(visible)
         self.update()
 
+    def set_translation_labels(self, labels) -> None:
+        self._translation_labels = list(labels or [])
+        self.update()
+
     def paintEvent(self, event) -> None:  # noqa: N802 - Qt override
         if not self._indicator_visible:
             return
@@ -65,3 +70,19 @@ class OverlayWindow(QWidget):
         painter.setFont(font)
         painter.drawText(32, 48, "HOLOJAN OVERLAY ACTIVE")
         painter.end()
+        if self._translation_labels:
+            painter = QPainter(self)
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            for label in self._translation_labels:
+                x = max(0, label.x)
+                y = max(0, label.y - 30)
+                width = max(54, label.width)
+                painter.setPen(QColor(255, 255, 255))
+                painter.setBrush(QColor(20, 28, 44, 235))
+                painter.drawRoundedRect(x, y, width, 27, 5, 5)
+                painter.setPen(QColor(255, 238, 150))
+                font = QFont("Segoe UI", 12)
+                font.setBold(True)
+                painter.setFont(font)
+                painter.drawText(x + 7, y + 19, label.display)
+            painter.end()

@@ -42,7 +42,8 @@ def test_capture_worker_emits_a_detached_qimage(qapp, monkeypatch):
     worker = capture.ScreenCaptureWorker(monitor_index=1, interval_ms=50)
     spy = QSignalSpy(worker.frame_ready)
     worker.start()
-    assert spy.wait(2000)
+    if spy.count() == 0:
+        assert spy.wait(2000)
     worker.requestInterruption()
     assert worker.wait(2000)
     assert spy.count() >= 1

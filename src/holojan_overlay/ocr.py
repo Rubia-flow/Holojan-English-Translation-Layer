@@ -110,14 +110,17 @@ class JapaneseOCRWorker(QThread):
                 self.status.emit("Loading Japanese OCR model (first launch may take longer)…")
                 engine = create_ocr_engine()
                 glossary = load_glossary()
-                self.status.emit("Japanese OCR ready · glossary-only translation")
                 previous_labels = None
+                model_ready = False
                 while not self._stop_event.is_set() and not self.isInterruptionRequested():
                     shot = capture.grab(monitor)
                     frame = np.frombuffer(shot.rgb, dtype=np.uint8).reshape(
                         shot.height, shot.width, 3
                     )[:, :, ::-1].copy()
                     result = engine(frame)
+                    if not model_ready:
+                        self.status.emit("Japanese OCR ready · glossary-only translation")
+                        model_ready = True
                     labels = translate_ocr_result(result, glossary, self.min_confidence)
                     # Avoid repainting the overlay when recognized content has not changed.
                     # Emit an empty list once when labels disappear so stale text is cleared.

@@ -7,7 +7,7 @@ This is a development testing build, not a final public release.
 1. Download the `HolojanEnglishTranslationLayer-windows` ZIP artifact from the latest successful run of the [Windows CI workflow](https://github.com/Rubia-flow/Holojan-English-Translation-Layer/actions/workflows/tests.yml).
 2. Extract the ZIP to a normal writable folder. Do not run the application from inside the ZIP.
 3. Start `HolojanEnglishTranslationLayer.exe`.
-4. On first use, keep an internet connection available while the Japanese OCR models are downloaded and initialized. This can take longer than later starts.
+4. The Windows ZIP bundles the Japanese OCR model; the packaged CI check verifies it loads and recognizes text locally. No first-run model download should be needed. (A source-code installation may still download models on first use.)
 5. If Windows displays a security prompt, verify that you downloaded the artifact from this repository before choosing whether to run it.
 
 ## Overlay and capture

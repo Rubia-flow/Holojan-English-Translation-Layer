@@ -15,7 +15,7 @@ The current development build provides the M1 desktop foundation:
 - Show or hide the overlay, toggle mouse click-through, show/hide its test indicator, and adjust opacity.
 - Configure the capture interval and retain selected settings between launches.
 
-**Automated verification:** The previous Windows CI run passed tests, syntax checks, executable packaging and packaged-app startup. The latest glossary/OCR stability changes are undergoing a fresh CI run. Real Holojan gameplay, OCR model initialization, click-through behavior, and multi-monitor/DPI behavior still require desktop verification.
+**Automated verification:** The latest baseline CI run passed automated tests, syntax checks, Windows executable packaging and packaged-app startup. The current release-hardening changes add real Japanese model initialization/inference, packaged OCR inference, monitor geometry matching and a single ZIP artifact; these new checks must pass in CI before a testing release is prepared. Real Holojan gameplay and physical click-through/display behavior still require desktop verification.
 
 ## Translation behavior and terminology
 
@@ -49,8 +49,8 @@ Unknown or low-confidence text should remain unchanged rather than being guessed
 | Milestone | Goal | Status |
 |---|---|---|
 | M0 | Repository foundation, glossary and conventions | Complete |
-| M1 | Transparent overlay and screen capture | Implemented; CI verified; real-game verification pending |
-| M2 | Japanese UI OCR and glossary translation layer | Core OCR, 38-entry glossary and unchanged-result suppression implemented; fresh CI and real-game validation pending |
+| M1 | Transparent overlay and screen capture | Implemented; CI verified; real-game and multi-display verification pending |
+| M2 | Japanese UI OCR and glossary translation layer | Core OCR, 38-entry glossary and unchanged-result suppression implemented; model and packaged inference checks added, pending CI verification |
 | M3 | Mahjong tile recognition and corner markers | Planned |
 | M4 | Dynamic table layout tracking | Planned |
 | M5 | Performance, scaling and reliability | Planned |
@@ -69,7 +69,11 @@ pytest
 holojan-overlay
 ```
 
-The Japanese OCR engine downloads its recognition models on first use and runs locally after setup. The first OCR startup can take longer than subsequent starts.
+The Japanese OCR engine downloads its recognition models on first use and runs locally after setup. An internet connection is required for the initial model download; subsequent runs reuse the local model cache. The first OCR startup can take longer than subsequent starts.
+
+## Windows testing instructions
+
+See [TESTING.md](TESTING.md) for extracting the Windows ZIP, first-run OCR setup, overlay checks, display compatibility checks and problem reporting.
 
 ## Releases and verification
 

@@ -31,6 +31,7 @@ class MainWindow(QMainWindow):
         self.capture_worker: ScreenCaptureWorker | None = None
         self.overlay: OverlayWindow | None = None
         self.ocr_worker: JapaneseOCRWorker | None = None
+        self._translation_error_message: str | None = None
         self._monitors = []
 
         central = QWidget(self)
@@ -280,6 +281,7 @@ class MainWindow(QMainWindow):
             self.show_overlay()
         if self.overlay is None or not self.overlay.isVisible():
             return
+        self._translation_error_message = None
         self.ocr_worker = JapaneseOCRWorker(
             int(monitor_index), interval_ms=self.translation_interval_spin.value(), min_confidence=0.75
         )
@@ -310,11 +312,18 @@ class MainWindow(QMainWindow):
         self.stop_translation_button.setEnabled(False)
         if self.overlay is not None:
             self.overlay.set_translation_labels([])
-        self.status_label.setText("Japanese translation stopped.")
+        if self._translation_error_message:
+            self.status_label.setText(f"Japanese OCR error: {self._translation_error_message}")
+            self._translation_error_message = None
+        else:
+            self.status_label.setText("Japanese translation stopped.")
 
     def _translation_failed(self, message: str) -> None:
-        self.stop_translation()
-        self.status_label.setText(f"Japanese OCR error: {message}")
+        # Let the QThread finish naturally; its finished signal performs UI cleanup.
+        # Keeping the error until then prevents the finished handler masking the cause.
+        self._translation_error_message = message
+        if self.ocr_worker is not None:
+            self.ocr_worker.stop()
 
     def _application_screens(self):
         from PySide6.QtGui import QGuiApplication

@@ -9,10 +9,13 @@ The current development build provides the M1 desktop foundation:
 - Select and refresh the physical monitor used for Holojan.
 - Capture the selected monitor in a background worker and preview the live feed.
 - Display a transparent, always-on-top overlay over the selected monitor.
+- Run local Japanese OCR in a background worker and display exact glossary-backed English labels over recognized text.
+- Use a 38-entry initial glossary for established Mahjong calls, scoring terms and common UI labels; unknown or low-confidence text remains untouched.
+- Suppress overlay updates when recognized labels have not changed.
 - Show or hide the overlay, toggle mouse click-through, show/hide its test indicator, and adjust opacity.
 - Configure the capture interval and retain selected settings between launches.
 
-**M1 automated verification:** Windows CI has passed the automated tests, Python syntax check, Windows executable build, and packaged-app startup smoke test. Real Holojan gameplay, click-through behavior, and multi-monitor/DPI behavior still require desktop verification. M2 is now being implemented on the same branch.
+**Automated verification:** The previous Windows CI run passed tests, syntax checks, executable packaging and packaged-app startup. The latest glossary/OCR stability changes are undergoing a fresh CI run. Real Holojan gameplay, OCR model initialization, click-through behavior, and multi-monitor/DPI behavior still require desktop verification.
 
 ## Translation behavior and terminology
 
@@ -35,7 +38,7 @@ Unknown or low-confidence text should remain unchanged rather than being guessed
 
 ## Planned capabilities
 
-- Japanese UI text recognition and glossary-backed English labels, positioned over the source text.
+- Expand Holojan-specific labels from real screenshots and add configurable recognition regions.
 - Mahjong tile recognition with small top-right identity markers: manzu/souzu/pinzu ranks **1–9**, winds **E/S/W/N**, dragons **WH/GR/RD**.
 - Layout tracking for changing table states, resolution scaling, and overlap avoidance.
 - Performance tuning, diagnostics, and a reliable packaged Windows release.
@@ -47,7 +50,7 @@ Unknown or low-confidence text should remain unchanged rather than being guessed
 |---|---|---|
 | M0 | Repository foundation, glossary and conventions | Complete |
 | M1 | Transparent overlay and screen capture | Implemented; CI verified; real-game verification pending |
-| M2 | Japanese UI OCR and glossary translation layer | Core OCR/glossary overlay implemented; CI and real-game validation pending |
+| M2 | Japanese UI OCR and glossary translation layer | Core OCR, 38-entry glossary and unchanged-result suppression implemented; fresh CI and real-game validation pending |
 | M3 | Mahjong tile recognition and corner markers | Planned |
 | M4 | Dynamic table layout tracking | Planned |
 | M5 | Performance, scaling and reliability | Planned |

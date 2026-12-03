@@ -1,0 +1,67 @@
+"""Transparent, always-on-top overlay window."""
+from __future__ import annotations
+
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor, QFont, QPainter
+from PySide6.QtWidgets import QWidget
+
+
+class OverlayWindow(QWidget):
+    """A non-interactive transparent surface positioned over one monitor."""
+
+    def __init__(self, geometry, parent=None):
+        flags = (
+            Qt.WindowType.FramelessWindowHint
+            | Qt.WindowType.WindowStaysOnTopHint
+            | Qt.WindowType.Tool
+        )
+        super().__init__(parent, flags)
+        self.setObjectName("holojanOverlay")
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
+        self._click_through = False
+        self._indicator_visible = True
+        self.setGeometry(geometry)
+        self.setWindowOpacity(0.92)
+
+    @property
+    def click_through_enabled(self) -> bool:
+        return self._click_through
+
+    @property
+    def indicator_visible(self) -> bool:
+        return self._indicator_visible
+
+    def set_click_through(self, enabled: bool) -> None:
+        enabled = bool(enabled)
+        if enabled == self._click_through:
+            return
+        was_visible = self.isVisible()
+        self._click_through = enabled
+        flags = self.windowFlags()
+        if enabled:
+            flags |= Qt.WindowType.WindowTransparentForInput
+        else:
+            flags &= ~Qt.WindowType.WindowTransparentForInput
+        self.setWindowFlags(flags)
+        if was_visible:
+            self.show()
+
+    def set_indicator_visible(self, visible: bool) -> None:
+        self._indicator_visible = bool(visible)
+        self.update()
+
+    def paintEvent(self, event) -> None:  # noqa: N802 - Qt override
+        if not self._indicator_visible:
+            return
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(18, 24, 38, 205))
+        painter.drawRoundedRect(18, 18, 300, 48, 10, 10)
+        painter.setPen(QColor(255, 255, 255))
+        font = QFont("Segoe UI", 11)
+        font.setBold(True)
+        painter.setFont(font)
+        painter.drawText(32, 48, "HOLOJAN OVERLAY ACTIVE")
+        painter.end()
